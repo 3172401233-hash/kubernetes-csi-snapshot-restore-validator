@@ -1,0 +1,161 @@
+{
+  "volume_snapshots": [
+    {
+      "name": "db-snap",
+      "namespace": "app-ns",
+      "snapshot_class_name": "csi-snapclass",
+      "ready_to_use": true,
+      "bound_content_name": "vsc-db-snap-2026",
+      "restore_size": 10737418240,
+      "uid": "vs-current-uid",
+      "source_pvc_name": "db-current",
+      "creation_time": "2026-12-01T08:00:00Z",
+      "annotations": {},
+      "labels": {}
+    }
+  ],
+  "snapshot_contents": [
+    {
+      "name": "vsc-db-snap-2026",
+      "driver": "csi.example.com",
+      "snapshot_class_name": "csi-snapclass",
+      "ready_to_use": true,
+      "snapshot_handle": "snap-db-0001",
+      "restore_size": 10737418240,
+      "ref_namespace": "app-ns",
+      "ref_name": "db-snap",
+      "ref_uid": "vs-current-uid",
+      "source_volume_handle": "vol-current-source-0001",
+      "deletion_policy": "Delete",
+      "creation_time": "2026-12-01T08:00:05Z",
+      "annotations": {},
+      "labels": {}
+    },
+    {
+      "name": "vsc-db-old-2025",
+      "driver": "csi.example.com",
+      "snapshot_class_name": "csi-snapclass",
+      "ready_to_use": true,
+      "snapshot_handle": "snap-db-old-002",
+      "restore_size": 21474836480,
+      "ref_namespace": "legacy-ns",
+      "ref_name": "db-old-snap",
+      "ref_uid": "vs-old-uid",
+      "source_volume_handle": "vol-old-db-001",
+      "deletion_policy": "Retain",
+      "creation_time": "2025-11-01T00:00:00Z",
+      "annotations": {
+        "incident": "backend volume still associated here"
+      },
+      "labels": {}
+    }
+  ],
+  "pvcs": [
+    {
+      "name": "db-restore",
+      "namespace": "app-ns",
+      "phase": "Bound",
+      "requested": 10737418240,
+      "storage_class_name": "csi-fast",
+      "volume_name": "pv-db-restore-new",
+      "data_source_name": "db-snap",
+      "data_source_kind": "VolumeSnapshot",
+      "data_source_api_group": "snapshot.storage.k8s.io",
+      "actual_capacity": 21474836480,
+      "access_modes": [
+        "ReadWriteOnce"
+      ],
+      "uid": "pvc-restore-uid",
+      "annotations": {},
+      "labels": {}
+    }
+  ],
+  "pvs": [
+    {
+      "name": "pv-db-restore-new",
+      "phase": "Bound",
+      "capacity": 21474836480,
+      "storage_class_name": "csi-fast",
+      "claim_ref_namespace": "app-ns",
+      "claim_ref_name": "db-restore",
+      "claim_ref_uid": "pvc-restore-uid",
+      "driver": "csi.example.com",
+      "volume_handle": "vol-old-db-001",
+      "source_snapshot_handle": "snap-db-old-002",
+      "linked_snapshot_content": "vsc-db-old-2025",
+      "source_volume_handle": "vol-old-db-001",
+      "reclaim_policy": "Delete",
+      "uid": "pv-restore-uid",
+      "annotations": {
+        "csi.example.com/backend-association": "stale"
+      },
+      "labels": {}
+    },
+    {
+      "name": "pv-db-original",
+      "phase": "Released",
+      "capacity": 21474836480,
+      "storage_class_name": "csi-fast",
+      "claim_ref_namespace": "legacy-ns",
+      "claim_ref_name": "db-old",
+      "claim_ref_uid": null,
+      "driver": "csi.example.com",
+      "volume_handle": "vol-old-db-001",
+      "source_snapshot_handle": null,
+      "linked_snapshot_content": "vsc-db-old-2025",
+      "source_volume_handle": null,
+      "reclaim_policy": "Retain",
+      "uid": "pv-old-uid",
+      "annotations": {},
+      "labels": {}
+    }
+  ],
+  "pods": [
+    {
+      "name": "db-app",
+      "namespace": "app-ns",
+      "phase": "Running",
+      "ready": true,
+      "node_name": "node-zone-b-2",
+      "pvc_volumes": {
+        "data": "db-restore"
+      },
+      "uid": "pod-app-uid",
+      "labels": {
+        "app": "db"
+      }
+    }
+  ],
+  "mount_events": [
+    {
+      "timestamp": "2026-12-02T11:30:00Z",
+      "pod_name": "db-app",
+      "namespace": "app-ns",
+      "pvc_name": "db-restore",
+      "pv_name": "pv-db-restore-new",
+      "volume_handle": "vol-old-db-001",
+      "mounted_capacity": 21474836480,
+      "success": true,
+      "reason": "MountSucceeded",
+      "message": "mounted old backend volume; filesystem reports 20Gi",
+      "sequence": 1
+    }
+  ],
+  "progress": {
+    "target_pvc_name": "db-restore",
+    "target_namespace": "app-ns",
+    "reported_state": "ready",
+    "stage": "completed",
+    "percent": 100,
+    "message": "PVC bound and pod running (false-positive healthy signal)",
+    "last_error": null,
+    "attempt": 1,
+    "updated_at": "2026-12-02T11:31:00Z",
+    "rollback_state": "none",
+    "rollback_message": null,
+    "rollback_completed_actions": []
+  },
+  "target_namespace": "app-ns",
+  "target_pvc_name": "db-restore",
+  "source_label": "incident-stale-link"
+}

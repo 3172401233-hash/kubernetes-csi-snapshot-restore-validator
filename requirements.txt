@@ -1,0 +1,2 @@
+# This project uses only the Python standard library (target: Python 3.8.2).
+# No third-party dependencies are required to run the tests or the CLI.

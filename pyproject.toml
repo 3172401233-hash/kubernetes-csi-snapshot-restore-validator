@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=42"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kubernetes-csi-snapshot-restore-validator"
+version = "1.0.0"
+description = "Offline CSI snapshot-restore state machine and reconciler (no Kubernetes connection)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "feedback uid55057" }]
+dependencies = []
+
+[tool.setuptools]
+packages = ["csi_restore"]

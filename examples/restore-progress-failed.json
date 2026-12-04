@@ -1,0 +1,88 @@
+{
+  "volume_snapshots": [
+    {
+      "name": "db-snap",
+      "namespace": "fail-ns",
+      "snapshot_class_name": null,
+      "ready_to_use": true,
+      "bound_content_name": "vsc-db-snap",
+      "restore_size": 10737418240,
+      "uid": "vs-fail",
+      "source_pvc_name": null,
+      "creation_time": null,
+      "annotations": {},
+      "labels": {}
+    }
+  ],
+  "snapshot_contents": [
+    {
+      "name": "vsc-db-snap",
+      "driver": "csi.example.com",
+      "snapshot_class_name": null,
+      "ready_to_use": true,
+      "snapshot_handle": "snap-fail-0001",
+      "restore_size": 10737418240,
+      "ref_namespace": "fail-ns",
+      "ref_name": "db-snap",
+      "ref_uid": "vs-fail",
+      "source_volume_handle": null,
+      "deletion_policy": "Delete",
+      "creation_time": null,
+      "annotations": {},
+      "labels": {}
+    }
+  ],
+  "pvcs": [
+    {
+      "name": "db-restore",
+      "namespace": "fail-ns",
+      "phase": "Pending",
+      "requested": 10737418240,
+      "storage_class_name": "csi-fast",
+      "volume_name": null,
+      "data_source_name": "db-snap",
+      "data_source_kind": "VolumeSnapshot",
+      "data_source_api_group": "snapshot.storage.k8s.io",
+      "actual_capacity": null,
+      "access_modes": [
+        "ReadWriteOnce"
+      ],
+      "uid": null,
+      "annotations": {},
+      "labels": {}
+    }
+  ],
+  "pvs": [],
+  "pods": [
+    {
+      "name": "db-app",
+      "namespace": "fail-ns",
+      "phase": "Pending",
+      "ready": false,
+      "node_name": null,
+      "pvc_volumes": {
+        "data": "db-restore"
+      },
+      "uid": null,
+      "labels": {}
+    }
+  ],
+  "mount_events": [],
+  "progress": {
+    "target_pvc_name": "db-restore",
+    "target_namespace": "fail-ns",
+    "reported_state": "failed",
+    "stage": "pvc_bound",
+    "percent": 40,
+    "message": "provisioning timed out",
+    "last_error": "CSI CreateVolume deadline exceeded",
+    "attempt": 3,
+    "updated_at": null,
+    "rollback_state": "none",
+    "rollback_message": null,
+    "rollback_completed_actions": []
+  },
+  "target_namespace": "fail-ns",
+  "target_pvc_name": "db-restore",
+  "source_label": "restore-progress-failed"
+}

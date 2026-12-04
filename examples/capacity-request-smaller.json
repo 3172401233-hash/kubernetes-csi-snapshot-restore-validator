@@ -1,0 +1,129 @@
+{
+  "volume_snapshots": [
+    {
+      "name": "big-snap",
+      "namespace": "cap-ns",
+      "snapshot_class_name": "csi-snapclass",
+      "ready_to_use": true,
+      "bound_content_name": "vsc-big",
+      "restore_size": 21474836480,
+      "uid": "vs-uid-0001",
+      "source_pvc_name": "db-source",
+      "creation_time": "2026-12-01T08:00:00Z",
+      "annotations": {},
+      "labels": {
+        "app": "db"
+      }
+    }
+  ],
+  "snapshot_contents": [
+    {
+      "name": "vsc-big",
+      "driver": "csi.example.com",
+      "snapshot_class_name": "csi-snapclass",
+      "ready_to_use": true,
+      "snapshot_handle": "snap-big-0001",
+      "restore_size": 21474836480,
+      "ref_namespace": "cap-ns",
+      "ref_name": "big-snap",
+      "ref_uid": "vs-uid-0001",
+      "source_volume_handle": "vol-big-source",
+      "deletion_policy": "Delete",
+      "creation_time": "2026-12-01T08:00:05Z",
+      "annotations": {
+        "csi.example.com/source-namespace": "data-ns"
+      },
+      "labels": {}
+    }
+  ],
+  "pvcs": [
+    {
+      "name": "db-cap",
+      "namespace": "cap-ns",
+      "phase": "Bound",
+      "requested": 10737418240,
+      "storage_class_name": "csi-fast",
+      "volume_name": "pv-db-cap",
+      "data_source_name": "big-snap",
+      "data_source_kind": "VolumeSnapshot",
+      "data_source_api_group": "snapshot.storage.k8s.io",
+      "actual_capacity": 21474836480,
+      "access_modes": [
+        "ReadWriteOnce"
+      ],
+      "uid": "pvc-uid-0001",
+      "annotations": {},
+      "labels": {
+        "app": "db"
+      }
+    }
+  ],
+  "pvs": [
+    {
+      "name": "pv-db-cap",
+      "phase": "Bound",
+      "capacity": 21474836480,
+      "storage_class_name": "csi-fast",
+      "claim_ref_namespace": "cap-ns",
+      "claim_ref_name": "db-cap",
+      "claim_ref_uid": "pvc-uid-0001",
+      "driver": "csi.example.com",
+      "volume_handle": "vol-cap-0001",
+      "source_snapshot_handle": "snap-big-0001",
+      "linked_snapshot_content": "vsc-big",
+      "source_volume_handle": null,
+      "reclaim_policy": "Delete",
+      "uid": "pv-uid-0001",
+      "annotations": {},
+      "labels": {}
+    }
+  ],
+  "pods": [
+    {
+      "name": "db-cap-app",
+      "namespace": "cap-ns",
+      "phase": "Running",
+      "ready": true,
+      "node_name": "node-zone-a-1",
+      "pvc_volumes": {
+        "data": "db-cap"
+      },
+      "uid": "pod-uid-0001",
+      "labels": {
+        "app": "db"
+      }
+    }
+  ],
+  "mount_events": [
+    {
+      "timestamp": "2026-12-02T10:00:00Z",
+      "pod_name": "db-cap-app",
+      "namespace": "cap-ns",
+      "pvc_name": "db-cap",
+      "pv_name": "pv-db-cap",
+      "volume_handle": "vol-cap-0001",
+      "mounted_capacity": 21474836480,
+      "success": true,
+      "reason": "MountSucceeded",
+      "message": "mounted at /var/lib/db",
+      "sequence": 1
+    }
+  ],
+  "progress": {
+    "target_pvc_name": "db-cap",
+    "target_namespace": "cap-ns",
+    "reported_state": "ready",
+    "stage": "completed",
+    "percent": 100,
+    "message": "bound but capacity requirement invalid",
+    "last_error": null,
+    "attempt": 1,
+    "updated_at": "2026-12-02T10:00:05Z",
+    "rollback_state": "none",
+    "rollback_message": null,
+    "rollback_completed_actions": []
+  },
+  "target_namespace": "cap-ns",
+  "target_pvc_name": "db-cap",
+  "source_label": "capacity-request-smaller-than-snapshot"
+}
